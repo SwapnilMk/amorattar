@@ -1,15 +1,60 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import * as motion from 'framer-motion/client';
 import Link from 'next/link';
+import { gsap, ANIMATION_DEFAULTS, prefersReducedMotion } from '@/lib/gsap';
 
 function ProductBanner() {
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !bannerRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: bannerRef.current,
+          start: ANIMATION_DEFAULTS.triggerStart,
+          once: true
+        }
+      });
+
+      tl.from(bannerRef.current, {
+        y: 44,
+        opacity: 0,
+        duration: 0.7,
+        ease: ANIMATION_DEFAULTS.ease
+      })
+        .from(
+          '.product-banner-stagger',
+          {
+            y: 22,
+            opacity: 0,
+            duration: 0.55,
+            stagger: 0.09,
+            ease: ANIMATION_DEFAULTS.ease
+          },
+          '-=0.4'
+        )
+        .from(
+          '.product-banner-image',
+          {
+            x: 30,
+            opacity: 0,
+            duration: 0.7,
+            ease: ANIMATION_DEFAULTS.ease
+          },
+          '-=0.45'
+        );
+    }, bannerRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
+    <div
+      ref={bannerRef}
       className='relative flex flex-col overflow-hidden rounded-xl bg-gradient-to-br from-[#273F4F] to-[#273F4F]/90 p-6 text-white shadow-xl md:flex-row md:items-center md:justify-between'
     >
       {/* Pattern overlay */}
@@ -35,44 +80,19 @@ function ProductBanner() {
       </div>
 
       {/* Content */}
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className='z-10 space-y-3 md:w-3/5'
-      >
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className='inline-block rounded-lg bg-[#F9CB43] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#273F4F]'
-        >
+      <div className='z-10 space-y-3 md:w-3/5'>
+        <div className='product-banner-stagger inline-block rounded-lg bg-[#F9CB43] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#273F4F]'>
           Featured Collection
-        </motion.div>
-        <motion.h2
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className='text-3xl font-bold leading-tight tracking-tight md:text-4xl lg:text-5xl'
-        >
+        </div>
+        <h2 className='product-banner-stagger text-3xl font-bold leading-tight tracking-tight md:text-4xl lg:text-5xl'>
           Royal <span className='text-[#F9CB43]'>Oud</span> Collection
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          className='max-w-xl text-sm text-gray-300 md:text-base'
-        >
+        </h2>
+        <p className='product-banner-stagger max-w-xl text-sm text-gray-300 md:text-base'>
           Experience the essence of luxury with our premium oud collection. Each
           fragrance is carefully crafted using rare oud wood and exotic spices,
           creating an unforgettable sensory journey.
-        </motion.p>
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 1 }}
-          className='flex flex-wrap gap-3 pt-2'
-        >
+        </p>
+        <div className='product-banner-stagger flex flex-wrap gap-3 pt-2'>
           <Link href='/shop#oud-collection'>
             <motion.button
               whileHover={{ scale: 1.05 }}
@@ -91,16 +111,11 @@ function ProductBanner() {
               View Details
             </motion.button>
           </Link>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
 
       {/* Image */}
-      <motion.div
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.6, delay: 1.2 }}
-        className='relative z-10 mt-6 h-60 w-full md:mt-0 md:h-80 md:w-2/5'
-      >
+      <div className='product-banner-image relative z-10 mt-6 h-60 w-full md:mt-0 md:h-80 md:w-2/5'>
         <motion.div
           animate={{
             scale: [1, 1.1, 1],
@@ -120,8 +135,8 @@ function ProductBanner() {
             className='drop-shadow-2xl'
           />
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 

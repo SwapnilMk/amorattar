@@ -1,11 +1,38 @@
 'use client';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
+import { gsap, ANIMATION_DEFAULTS, prefersReducedMotion } from '@/lib/gsap';
 
 function OfferBanner() {
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !bannerRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from(bannerRef.current, {
+        y: 36,
+        opacity: 0,
+        scale: 0.98,
+        duration: ANIMATION_DEFAULTS.duration,
+        ease: ANIMATION_DEFAULTS.ease,
+        scrollTrigger: {
+          trigger: bannerRef.current,
+          start: ANIMATION_DEFAULTS.triggerStart,
+          once: true
+        }
+      });
+    }, bannerRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className='relative w-full overflow-hidden rounded-lg bg-gradient-to-r from-[#273F4F] to-[#273F4F]/90 px-6 py-5 text-white shadow-lg'>
+    <div
+      ref={bannerRef}
+      className='relative w-full overflow-hidden rounded-lg bg-gradient-to-r from-[#273F4F] to-[#273F4F]/90 px-6 py-5 text-white shadow-lg'
+    >
       <div className='absolute inset-0 overflow-hidden'>
         <div className='absolute -left-20 -top-20 h-48 w-48 animate-pulse rounded-full bg-white opacity-10'></div>
         <div className='absolute right-10 top-5 h-20 w-20 animate-bounce rounded-full bg-white opacity-10 delay-300'></div>

@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import * as motion from 'framer-motion/client';
+import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { integralCF } from '@/styles/fonts';
 import {
@@ -18,8 +17,15 @@ import { useIsClient, useMediaQuery } from 'usehooks-ts';
 import ReviewCard from '@/components/common/ReviewCard';
 import { Review } from '@/types/review.types';
 import { toast } from 'sonner';
+import {
+  gsap,
+  ScrollTrigger,
+  ANIMATION_DEFAULTS,
+  prefersReducedMotion
+} from '@/lib/gsap';
 
 const Reviews = () => {
+  const sectionRef = useRef<HTMLElement>(null);
   const [api, setApi] = React.useState<CarouselApi>();
   const [current, setCurrent] = React.useState(0);
   const [count, setCount] = React.useState(0);
@@ -59,17 +65,54 @@ const Reviews = () => {
     });
   }, [api]);
 
+  useEffect(() => {
+    if (
+      prefersReducedMotion() ||
+      !isClient ||
+      loading ||
+      reviews.length === 0 ||
+      !sectionRef.current
+    ) {
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.from('.reviews-title', {
+        y: 44,
+        opacity: 0,
+        duration: ANIMATION_DEFAULTS.duration,
+        ease: ANIMATION_DEFAULTS.ease,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: ANIMATION_DEFAULTS.triggerStart,
+          once: true
+        }
+      });
+
+      gsap.from('.reviews-carousel-wrap', {
+        x: 60,
+        opacity: 0,
+        duration: 0.75,
+        ease: ANIMATION_DEFAULTS.ease,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: ANIMATION_DEFAULTS.triggerStart,
+          once: true
+        }
+      });
+    }, sectionRef);
+
+    ScrollTrigger.refresh();
+
+    return () => ctx.revert();
+  }, [isClient, loading, reviews.length]);
+
   if (!isClient || loading) return null;
   if (reviews.length === 0) return null;
 
   return (
-    <section className='overflow-hidden'>
-      <motion.div
-        initial={{ x: '100px', opacity: 0 }}
-        whileInView={{ x: '0', opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
-      >
+    <section ref={sectionRef} className='overflow-hidden'>
+      <div className='reviews-carousel-wrap'>
         <Carousel
           setApi={setApi}
           opts={{
@@ -79,18 +122,14 @@ const Reviews = () => {
           className='relative mb-6 w-full md:mb-9'
         >
           <div className='relative mx-auto mb-6 flex max-w-frame items-end px-4 sm:items-center md:mb-10 xl:px-0'>
-            <motion.h2
-              initial={{ y: '100px', opacity: 0 }}
-              whileInView={{ y: '0', opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.6, duration: 0.6 }}
+            <h2
               className={cn([
                 integralCF.className,
-                'mr-auto text-[32px] capitalize leading-[36px] md:text-5xl'
+                'reviews-title mr-auto text-[32px] capitalize leading-[36px] md:text-5xl'
               ])}
             >
               OUR HAPPY CUSTOMERS
-            </motion.h2>
+            </h2>
             <div className='ml-2 flex items-center space-x-1'>
               <CarouselPrevious variant='ghost' className='text-2xl' disabled={false}>
                 <FaArrowLeft />
@@ -146,7 +185,7 @@ const Reviews = () => {
             ))}
           </CarouselContent>
         </Carousel>
-      </motion.div>
+      </div>
     </section>
   );
 };

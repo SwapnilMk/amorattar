@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import * as motion from 'framer-motion/client';
+import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { integralCF } from '@/styles/fonts';
 import {
@@ -13,6 +12,12 @@ import ProductCard from './ProductCard';
 import ProductSkeleton from './ProductSkeleton';
 import { Product } from '@/types/product.types';
 import Link from 'next/link';
+import {
+  gsap,
+  ScrollTrigger,
+  ANIMATION_DEFAULTS,
+  prefersReducedMotion
+} from '@/lib/gsap';
 
 type ProductListSecProps = {
   title: string;
@@ -29,6 +34,7 @@ const ProductListSec = ({
   products: customProducts,
   loading: customLoading
 }: ProductListSecProps) => {
+  const sectionRef = useRef<HTMLElement>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(
     customLoading !== undefined ? customLoading : !customProducts
@@ -41,22 +47,15 @@ const ProductListSec = ({
   }, [customLoading]);
 
   useEffect(() => {
-    // If custom products are provided, use them instead of fetching
     if (customProducts && customProducts.length > 0) {
       setProducts(customProducts);
       if (customLoading === undefined) setLoading(false);
       return;
     }
 
-    if (customProducts && customProducts.length === 0 && customLoading === undefined) {
-      // If custom products is empty but customLoading is not provided, 
-      // it might still be loading or just empty. 
-      // In the Home page, they start as [].
-    }
-
     const fetchProducts = async () => {
       if (customProducts && customProducts.length > 0) return;
-      
+
       try {
         const url = category
           ? `/api/products?category=${category}`
@@ -74,26 +73,55 @@ const ProductListSec = ({
     fetchProducts();
   }, [category, customProducts, customLoading]);
 
+  useEffect(() => {
+    if (prefersReducedMotion() || !sectionRef.current || loading) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('.product-sec-title', {
+        y: 44,
+        opacity: 0,
+        duration: ANIMATION_DEFAULTS.duration,
+        ease: ANIMATION_DEFAULTS.ease,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: ANIMATION_DEFAULTS.triggerStart,
+          once: true
+        }
+      });
+
+      const items = gsap.utils.toArray<HTMLElement>('.product-sec-item');
+      if (items.length > 0) {
+        gsap.from(items, {
+          y: 40,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: ANIMATION_DEFAULTS.ease,
+          scrollTrigger: {
+            trigger: '.product-sec-carousel',
+            start: ANIMATION_DEFAULTS.triggerStart,
+            once: true
+          }
+        });
+      }
+    }, sectionRef);
+
+    ScrollTrigger.refresh();
+
+    return () => ctx.revert();
+  }, [loading, products.length]);
+
   return (
-    <section className='mx-auto max-w-frame text-center'>
-      <motion.h2
-        initial={{ y: '100px', opacity: 0 }}
-        whileInView={{ y: '0', opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
+    <section ref={sectionRef} className='mx-auto max-w-frame text-center'>
+      <h2
         className={cn([
           integralCF.className,
-          'mb-8 text-[32px] capitalize md:mb-14 md:text-5xl'
+          'product-sec-title mb-8 text-[32px] capitalize md:mb-14 md:text-5xl'
         ])}
       >
         {title}
-      </motion.h2>
-      <motion.div
-        initial={{ y: '100px', opacity: 0 }}
-        whileInView={{ y: '0', opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ delay: 0.6, duration: 0.6 }}
-      >
+      </h2>
+      <div className='product-sec-carousel'>
         <Carousel
           opts={{
             align: 'start'
@@ -102,11 +130,10 @@ const ProductListSec = ({
         >
           <CarouselContent className='mx-4 items-stretch space-x-4 sm:space-x-5 xl:mx-0'>
             {loading
-              ? // Show 4 skeleton items while loading
-                Array.from({ length: 4 }).map((_, index) => (
+              ? Array.from({ length: 4 }).map((_, index) => (
                   <CarouselItem
                     key={index}
-                    className='w-full max-w-[198px] pl-0 sm:max-w-[295px] h-full'
+                    className='h-full w-full max-w-[198px] pl-0 sm:max-w-[295px]'
                   >
                     <ProductSkeleton />
                   </CarouselItem>
@@ -114,7 +141,7 @@ const ProductListSec = ({
               : products.map((product) => (
                   <CarouselItem
                     key={product.id}
-                    className='w-full max-w-[198px] pl-0 sm:max-w-[295px] h-full'
+                    className='product-sec-item h-full w-full max-w-[198px] pl-0 sm:max-w-[295px]'
                   >
                     <ProductCard data={product} />
                   </CarouselItem>
@@ -132,7 +159,7 @@ const ProductListSec = ({
             </Link>
           </div>
         )}
-      </motion.div>
+      </div>
     </section>
   );
 };

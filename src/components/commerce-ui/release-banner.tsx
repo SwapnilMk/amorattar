@@ -1,15 +1,49 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import * as motion from 'framer-motion/client';
 import Link from 'next/link';
+import { gsap, ANIMATION_DEFAULTS, prefersReducedMotion } from '@/lib/gsap';
 
 function ReleaseBanner() {
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !bannerRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: bannerRef.current,
+          start: ANIMATION_DEFAULTS.triggerStart,
+          once: true
+        }
+      });
+
+      tl.from(bannerRef.current, {
+        y: 44,
+        opacity: 0,
+        duration: 0.7,
+        ease: ANIMATION_DEFAULTS.ease
+      }).from(
+        '.release-banner-stagger',
+        {
+          y: 24,
+          opacity: 0,
+          duration: 0.6,
+          stagger: 0.1,
+          ease: ANIMATION_DEFAULTS.ease
+        },
+        '-=0.4'
+      );
+    }, bannerRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
+    <div
+      ref={bannerRef}
       className='relative w-full overflow-hidden rounded-lg bg-gradient-to-r from-[#273F4F] to-[#273F4F]/90 p-8 text-white shadow-xl'
     >
       {/* Animated background elements */}
@@ -54,44 +88,21 @@ function ReleaseBanner() {
       </div>
 
       <div className='relative z-10 flex flex-col items-center justify-between space-y-6 md:flex-row md:space-y-0'>
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className='mb-2 inline-block rounded-full bg-[#F9CB43]/20 px-3 py-1 text-sm font-semibold tracking-wider backdrop-blur-sm'
-          >
+        <div>
+          <p className='release-banner-stagger mb-2 inline-block rounded-full bg-[#F9CB43]/20 px-3 py-1 text-sm font-semibold tracking-wider backdrop-blur-sm'>
             NEW ARRIVALS
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-            className='text-3xl font-bold tracking-tight md:text-4xl lg:text-5xl'
-          >
+          </p>
+          <h1 className='release-banner-stagger text-3xl font-bold tracking-tight md:text-4xl lg:text-5xl'>
             Exotic <span className='text-[#F9CB43]'>Attars</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
-            className='mt-3 max-w-2xl text-sm text-white/80 md:text-base'
-          >
+          </h1>
+          <p className='release-banner-stagger mt-3 max-w-2xl text-sm text-white/80 md:text-base'>
             Discover our latest collection of handcrafted attars and perfumes,
             featuring rare oud blends and floral essences. Limited edition
             fragrances that tell your unique story.
-          </motion.p>
-        </motion.div>
+          </p>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 1 }}
-        >
+        <div className='release-banner-stagger'>
           <Link href='/shop?category=attars'>
             <motion.button
               whileHover={{ scale: 1.05 }}
@@ -115,9 +126,9 @@ function ReleaseBanner() {
               </motion.span>
             </motion.button>
           </Link>
-        </motion.div>
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 

@@ -1,12 +1,48 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useRef } from 'react';
 import * as motion from 'framer-motion/client';
+import { gsap, ANIMATION_DEFAULTS, prefersReducedMotion } from '@/lib/gsap';
 
 function SaleBanner() {
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion() || !bannerRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: bannerRef.current,
+          start: ANIMATION_DEFAULTS.triggerStart,
+          once: true
+        }
+      });
+
+      tl.from(bannerRef.current, {
+        y: 44,
+        opacity: 0,
+        duration: 0.7,
+        ease: ANIMATION_DEFAULTS.ease
+      }).from(
+        '.sale-banner-stagger',
+        {
+          y: 22,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.09,
+          ease: ANIMATION_DEFAULTS.ease
+        },
+        '-=0.4'
+      );
+    }, bannerRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
+    <div
+      ref={bannerRef}
       className='relative overflow-hidden rounded-lg bg-gradient-to-r from-[#273F4F] to-[#273F4F]/90'
     >
       {/* Attar-themed background patterns */}
@@ -35,32 +71,17 @@ function SaleBanner() {
 
       <div className='relative z-10 px-6 py-8 md:px-10'>
         <div className='mx-auto max-w-4xl'>
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className='mb-2 flex items-center justify-center'
-          >
+          <div className='sale-banner-stagger mb-2 flex items-center justify-center'>
             <div className='rounded-full bg-[#F9CB43] bg-opacity-20 px-4 py-1 text-sm font-medium uppercase tracking-wider text-white backdrop-blur-sm'>
               Limited Time Offer
             </div>
-          </motion.div>
+          </div>
 
-          <motion.h2
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className='mb-3 text-center text-3xl font-extrabold uppercase tracking-wide text-white md:text-4xl lg:text-5xl'
-          >
+          <h2 className='sale-banner-stagger mb-3 text-center text-3xl font-extrabold uppercase tracking-wide text-white md:text-4xl lg:text-5xl'>
             Premium Attar Collection
-          </motion.h2>
+          </h2>
 
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-            className='mb-4 flex justify-center'
-          >
+          <div className='sale-banner-stagger mb-4 flex justify-center'>
             <div className='relative'>
               <div className='text-center text-5xl font-bold text-[#F9CB43] md:text-6xl'>
                 25% OFF
@@ -69,25 +90,15 @@ function SaleBanner() {
                 EXCLUSIVE
               </div>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
-            className='mb-6 text-center text-lg text-white text-opacity-90'
-          >
+          <p className='sale-banner-stagger mb-6 text-center text-lg text-white text-opacity-90'>
             Discover our exquisite collection of traditional attars and modern
             perfumes. Each fragrance tells a unique story of ancient traditions
             and contemporary elegance.
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 1 }}
-            className='flex flex-col items-center justify-center space-y-3 sm:flex-row sm:space-x-4 sm:space-y-0'
-          >
+          <div className='sale-banner-stagger flex flex-col items-center justify-center space-y-3 sm:flex-row sm:space-x-4 sm:space-y-0'>
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -102,20 +113,15 @@ function SaleBanner() {
             >
               View All Fragrances
             </motion.button>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 1.2 }}
-            className='mt-4 text-center text-sm text-white text-opacity-80'
-          >
+          <div className='sale-banner-stagger mt-4 text-center text-sm text-white text-opacity-80'>
             * Offer valid until August 31st. Cannot be combined with other
             promotions.
-          </motion.div>
+          </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
